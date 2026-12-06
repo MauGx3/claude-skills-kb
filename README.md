@@ -79,6 +79,23 @@ python3 scripts/render_docs.py
 To refresh enabled flags, replace `catalog/enabled-skills.txt` with the current session's skill list first.
 Change routing only in `config/skills-config.yaml`; the files under `docs/` are generated.
 
+### Weekly drift check
+
+`.github/workflows/drift-check.yml` runs every Monday at 09:00 São Paulo time (12:00 UTC). You can also start it from **Actions → drift-check → Run workflow**, or run it locally:
+
+```bash
+python3 scripts/drift_check.py          # add --json for a machine-readable report
+```
+
+It fails when the committed files disagree with each other:
+
+- `catalog/enabled-skills.txt` lists an ID that the catalog doesn't have.
+- A catalog `enabled` flag doesn't match the list.
+- `config/plugin-profile.yaml` names a plugin that the catalog doesn't have.
+- A route, an overlap primary or `CLAUDE.md` points to an ID that is unavailable. This uses `render_docs.py --check`.
+
+The check only reads files. It never commits. It also can't see your live plugins: CI has no Claude Code session, so a pass means the files agree with each other, not that they match today's plugins. When it fails, refresh `enabled-skills.txt` from a live session. Then run the two scripts above and commit.
+
 ## Notes and limits
 
 - The enabled flags come from one Claude Code cloud session. Other surfaces (desktop, claude.ai) may enable a different set.
