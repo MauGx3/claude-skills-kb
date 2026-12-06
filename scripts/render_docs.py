@@ -2,7 +2,8 @@
 """Render docs/CATALOG.md, docs/ROUTING.md and memory/ from catalog + config. Also validates IDs."""
 import json, os, re, sys, yaml
 from collections import defaultdict
-B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# KB_ROOT lets scripts/drift_check.py and the tests validate another tree (e.g. a fixture).
+B = os.environ.get("KB_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 cat = json.load(open(f"{B}/catalog/skills-catalog.json"))
 cfg = yaml.safe_load(open(f"{B}/config/skills-config.yaml"))
 skills = {s["invoke_as"]: s for s in cat["skills"]}
@@ -55,6 +56,8 @@ for i in re.findall(r"`([\w-]+:[\w-]+)`", claude_md):
     if not available(i): bad.append(("CLAUDE.md", f"{i} not available"))
 if bad:
     print("INVALID IDS:"); [print("  ", b) for b in bad]; sys.exit(1)
+if "--check" in sys.argv:  # validate only; write nothing
+    print("ok (check only)"); sys.exit(0)
 
 # ---- categories
 plugin_cat = {"user-level skills": "Meta / orchestration / skill system"}
