@@ -166,7 +166,7 @@ for s_ in skills:
 
 ENABLED_F = os.path.join(os.path.dirname(OUT), "enabled-skills.txt")
 enabled = {l.strip() for l in open(ENABLED_F) if l.strip() and not l.startswith("#")} if os.path.exists(ENABLED_F) else set()
-ALIASES = {"startup-hook-skill": "session-start-hook", "sp-global:earnings-preview-single": "sp-global:earnings-preview-beta"}
+from kb_common import ALIASES  # shared alias map (scripts/kb_common.py)
 for s_ in uniq:
     if s_["id"] in ALIASES: s_["invoke_as"] = ALIASES[s_["id"]]
     else: s_["invoke_as"] = s_["id"]
