@@ -3,6 +3,7 @@
 #   ./install.sh user              -> ~/.claude (all projects)
 #   ./install.sh project <dir>     -> <dir>/CLAUDE.md + <dir>/.claude/skills
 #   ./install.sh plugins [--apply] -> turn off plugins listed in config/plugin-profile.yaml
+#   ./install.sh hooks [--remove]  -> register/remove the skill-usage hook in ~/.claude/settings.json
 set -euo pipefail
 KB="$(cd "$(dirname "$0")" && pwd)"
 MODE="${1:-user}"
@@ -58,5 +59,8 @@ case "$MODE" in
   plugins)
     shift; python3 "$KB/scripts/plugin_profile.py" "$@"
     ;;
-  *) echo "usage: $0 user | project <dir> | plugins [--apply]"; exit 1;;
+  hooks)
+    shift; python3 "$KB/scripts/install_hooks.py" "$@"
+    ;;
+  *) echo "usage: $0 user | project <dir> | plugins [--apply] | hooks [--remove]"; exit 1;;
 esac
