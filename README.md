@@ -26,6 +26,11 @@ written so agents in **Claude Code** and **claude.ai** pick the right skill on t
 | `scripts/plugin_profile.py` | Applies the profile with `claude plugin disable` (dry run by default) | Setup |
 | `tests/` | Installer, renderer, profile and search tests (`python3 -m unittest discover -s tests`) | Maintenance |
 | `install.sh` | Installs into `~/.claude` or a project; `plugins` mode applies the profile | Setup |
+| `scripts/log_skill_use.py` | Hook: appends one line per Skill invocation (skill id + timestamp only) | Hook |
+| `scripts/collect_usage.py` | Merges the hook log and transcripts into one deduplicated dataset | Usage analytics |
+| `scripts/skill_usage.py` | Usage report and pruning proposal (git-ignored `usage/` output) | Usage analytics |
+| `scripts/kb_common.py` | Shared skill-id alias map and loaders | Maintenance |
+| `scripts/install_hooks.py` | Registers or removes the usage hook in `settings.json` (`./install.sh hooks`) | Setup |
 | `desktop/instructions.md` | Instructions for the desktop app's Chat/Cowork tabs (edit by hand) | Claude desktop |
 | `desktop/skill-router.zip` | Uploadable skill with a chat-only routing table (generated) | Claude desktop |
 
@@ -95,6 +100,34 @@ It fails when the committed files disagree with each other:
 - A route, an overlap primary or `CLAUDE.md` points to an ID that is unavailable. This uses `render_docs.py --check`.
 
 The check only reads files. It never commits. It also can't see your live plugins: CI has no Claude Code session, so a pass means the files agree with each other, not that they match today's plugins. When it fails, refresh `enabled-skills.txt` from a live session. Then run the two scripts above and commit.
+
+### Skill usage analytics
+
+Shows which enabled skills you actually use, and proposes what to prune. Everything stays on your machine; nothing is sent anywhere and no usage data is committed.
+
+**Install the hook (opt-in, once):**
+
+```bash
+./install.sh hooks
+```
+
+It adds one `PreToolUse` hook for the `Skill` tool to `~/.claude/settings.json`. Each invocation appends one line to `~/.claude/skill-usage.jsonl` containing only the skill id, timestamp, session id and hostname. Prompt text, conversation content, working directories and file paths are never read or written. Remove it with `./install.sh hooks --remove`.
+
+**Collect and report:**
+
+```bash
+python3 scripts/collect_usage.py && python3 scripts/skill_usage.py
+```
+
+The first run also reads Claude Code's existing session transcripts, so the first report is useful immediately. Transcripts are read as a filter: only the skill id and timestamp are kept.
+
+Reports are written to `usage/skill-usage.md` and `usage/skill-usage.json` (both git-ignored).
+
+**Review loop:** read the prune proposal in the report. Apply whole-plugin entries by hand in `config/plugin-profile.yaml`, and single-skill removals by hand in `config/skills-config.yaml` and `CLAUDE.md`. Then run `python3 scripts/render_docs.py` and `python3 scripts/drift_check.py`, commit, and restart Claude Code. Nothing is pruned automatically.
+
+**Coverage:** the default window is 90 days. A proposal needs at least 30 days of data; below that the report says "never used" means "not seen in the days we have". Override with `--allow-short-coverage` only if you mean it.
+
+**Retention:** the raw log is not rotated. At about 150 bytes per invocation a year is a few megabytes. Trim old lines by hand if you want to.
 
 ## Notes and limits
 
