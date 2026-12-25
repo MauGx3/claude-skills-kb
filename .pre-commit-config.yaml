@@ -3,7 +3,7 @@
 exclude: ^(docs/|desktop/skill-router|desktop/skill-router\.zip|catalog/skills-catalog\.json|AGENTS\.md)
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: check-yaml
       - id: check-json
@@ -12,7 +12,7 @@ repos:
       - id: trailing-whitespace
       - id: check-executables-have-shebangs
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.10.0.1
+    rev: v0.11.0.1-1
     hooks:
       - id: shellcheck
 ci:
